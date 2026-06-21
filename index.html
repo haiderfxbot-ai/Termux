@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-900 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APK Distribution Portal</title>
+    <!-- Tailwind CSS for modern premium UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar for premium touch */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col justify-between overflow-x-hidden antialiased selection:bg-brand-500 selection:text-slate-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Navigation Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Premium Android App Logo Concept -->
+                <div class="bg-gradient-to-tr from-brand-600 to-emerald-400 p-2.5 rounded-2xl shadow-lg shadow-brand-500/20">
+                    <svg class="w-6 h-6 text-slate-900" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17.523 15.3414C17.523 15.8647 17.0987 16.2891 16.5754 16.2891C16.0521 16.2891 15.6277 15.8647 15.6277 15.3414C15.6277 14.8181 16.0521 14.3938 16.5754 14.3938C17.0987 14.3938 17.523 14.8181 17.523 15.3414ZM8.37233 16.2891C8.89562 16.2891 9.32001 15.8647 9.32001 15.3414C9.32001 14.8181 8.89562 14.3938 8.37233 14.3938C7.84904 14.3938 7.42465 14.8181 7.42465 15.3414C7.42465 15.8647 7.84904 16.2891 8.37233 16.2891ZM17.9252 11.233H6.07483C5.10505 11.233 4.31299 12.0251 4.31299 12.9949V19.7825C4.31299 20.7523 5.10505 21.5444 6.07483 21.5444H17.9252C18.895 21.5444 19.687 20.7523 19.687 19.7825V12.9949C19.687 12.0251 18.895 11.233 17.9252 11.233ZM15.9324 4.02055L17.7634 2.18957C18.0617 1.89124 18.5458 1.89124 18.8441 2.18957C19.1424 2.48789 19.1424 2.97204 18.8441 3.27036L16.9248 5.18961C18.5444 6.44686 19.6384 8.37053 19.687 10.5699H4.31299C4.36162 8.37053 5.45558 6.44686 7.07521 5.18961L5.1559 3.27036C4.85758 2.97204 4.85758 2.48789 5.1559 2.18957C5.45422 1.89124 5.93838 1.89124 6.2367 2.18957L8.06764 4.02055C10.2227 2.87114 13.7773 2.87114 15.9324 4.02055Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        DroidPortal <span class="text-xs bg-brand-500/10 text-brand-500 border border-brand-500/20 px-2 py-0.5 rounded-full font-medium">v2.0</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Professional APK Deployer</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSettingsModal()" class="p-2 text-slate-400 hover:text-white bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 rounded-xl transition-all duration-200 cursor-pointer" title="GitHub Cloud Settings">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </button>
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/50 text-xs text-slate-300">
+                    <span id="connection-indicator" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span id="connection-status">Local Offline Mode</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Side: Statistics & Configuration Details -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- System Stats Card -->
+                <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 backdrop-blur-sm">
+                    <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2zm12 0a3 3 0 11-6 0 3 3 0 016 0zm-3-3.75V3h-2v12.25h2z"/></svg>
+                        System Dashboard
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-750/50">
+                            <p class="text-xs text-slate-400">Total APKs</p>
+                            <p id="stat-total-apks" class="text-2xl font-bold text-white mt-1">0</p>
+                        </div>
+                        <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-750/50">
+                            <p class="text-xs text-slate-400">Upload Limit</p>
+                            <p class="text-2xl font-bold text-brand-500 mt-1">200MB</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 space-y-3">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>Storage Allocation Status</span>
+                            <span id="storage-percentage">0% Used</span>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+                            <div id="storage-bar" class="bg-brand-500 h-2 rounded-full transition-all duration-550" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Max upload limit is enforced securely on the client-side. Storage utilizes IndexedDB for persistent, offline browser caching.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- GitHub Integration Indicator Block -->
+                <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 backdrop-blur-sm">
+                    <h3 class="text-base font-semibold text-white mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-slate-300" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.137 20.162 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+                        GitHub Cloud Engine
+                    </h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Connect this web interface with a GitHub Repository. Files will be uploaded to GitHub Releases completely bypassing local storage limits.
+                    </p>
+                    <div id="github-badge-status" class="bg-amber-500/10 border border-amber-500/20 text-amber-500 p-3.5 rounded-xl text-xs flex items-start gap-2.5">
+                        <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        <div>
+                            <span class="font-semibold block mb-0.5">Integration Pending</span>
+                            Configure your repo details using the gear icon on the top right for a real global cloud storage experience.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Main Portal Features (Upload & List) -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- Upload Container Area -->
+                <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 backdrop-blur-sm">
+                    <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        Upload APK Package
+                    </h3>
+                    
+                    <!-- File Drag Drop Zone -->
+                    <div id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-brand-500/50 bg-slate-900/30 hover:bg-slate-900/60 transition-all duration-200 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer relative overflow-hidden group">
+                        <input type="file" id="file-input" accept=".apk" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+                        
+                        <div class="p-4 bg-slate-800/80 rounded-full text-slate-400 group-hover:text-brand-500 transition-colors duration-200 mb-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                        </div>
+                        
+                        <span class="text-sm font-semibold text-white group-hover:text-brand-500 transition-colors duration-200">Drag & drop your APK file here</span>
+                        <span class="text-xs text-slate-400 mt-1">or click to browse your system files</span>
+                        <span class="text-[11px] text-slate-500 mt-3 border border-slate-800 px-3 py-1 rounded-full bg-slate-950">Maximum upload size limit: 200 Megabytes</span>
+                    </div>
+
+                    <!-- APK Information Fields Form (Fills out on select, allows edits) -->
+                    <div id="upload-details" class="mt-6 space-y-4 hidden animate-fadeIn">
+                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-750 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-brand-500/10 p-2.5 rounded-lg text-brand-500">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                </div>
+                                <div>
+                                    <h4 id="selected-file-name" class="text-sm font-bold text-white truncate max-w-xs sm:max-w-md">app-release.apk</h4>
+                                    <p id="selected-file-size" class="text-xs text-slate-400">12.5 MB</p>
+                                </div>
+                            </div>
+                            <button onclick="resetUploadState()" class="text-xs text-slate-400 hover:text-rose-400 border border-slate-700 hover:border-rose-500/30 px-3 py-1.5 rounded-lg bg-slate-800 transition-colors cursor-pointer">Cancel</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5">Application Custom Name</label>
+                                <input id="apk-app-name" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors" placeholder="e.g. WhatsApp Pro" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5">Version Tag</label>
+                                <input id="apk-version" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors" placeholder="e.g. v1.0.4" value="v1.0.0" />
+                            </div>
+                        </div>
+
+                        <!-- Progress indicator -->
+                        <div id="upload-progress-wrapper" class="hidden space-y-2 pt-2">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span id="progress-status-text" class="text-slate-400">Processing upload payload...</span>
+                                <span id="upload-progress-percent" class="text-brand-500 font-bold">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-750 rounded-full h-2 overflow-hidden">
+                                <div id="upload-progress-bar" class="bg-brand-500 h-2 rounded-full transition-all duration-100" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <button id="btn-submit-upload" onclick="triggerAPKUpload()" class="w-full bg-brand-500 hover:bg-brand-600 text-slate-950 font-bold py-3 px-4 rounded-xl transition-colors duration-200 mt-2 flex items-center justify-center gap-2 shadow-lg shadow-brand-500/10 cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Confirm & Publish APK
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Library Section -->
+                <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 backdrop-blur-sm">
+                    <div class="sm:flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                                <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                                Managed APK Packages
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-1">Select and download directly into your Android device or PC web browser</p>
+                        </div>
+                        <div class="mt-4 sm:mt-0 flex gap-2">
+                            <div class="relative max-w-xs">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                </span>
+                                <input type="text" id="search-bar" oninput="renderAPKs()" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors" placeholder="Search packages..." />
+                            </div>
+                            <button onclick="refreshLibrary()" class="p-2 text-slate-400 hover:text-white bg-slate-900 border border-slate-700 hover:border-slate-600 rounded-xl transition-colors cursor-pointer" title="Refresh List">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 19l-1.272-1.272"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- APK List container -->
+                    <div id="apk-list" class="space-y-4">
+                        <!-- Loading placeholder skeleton -->
+                        <div class="animate-pulse space-y-4">
+                            <div class="bg-slate-900/40 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 bg-slate-800 rounded-xl"></div>
+                                    <div class="space-y-2">
+                                        <div class="h-4 bg-slate-800 rounded w-32"></div>
+                                        <div class="h-3 bg-slate-800 rounded w-20"></div>
+                                    </div>
+                                </div>
+                                <div class="h-8 bg-slate-800 rounded w-24"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 APK Distribution Portal. Completely static client-powered portal ready for GitHub Pages hosting.</p>
+            <div class="flex gap-4">
+                <a href="https://github.com" target="_blank" class="hover:text-slate-300 transition-colors">GitHub Repository</a>
+                <span>•</span>
+                <a href="#" class="hover:text-slate-300 transition-colors">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GitHub Settings Config Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Modal Overlay -->
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+            </div>
+
+            <!-- Modal Content Alignment -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal Panel -->
+            <div class="inline-block align-bottom bg-slate-900 border border-slate-800 rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="px-6 pt-6 pb-4 border-b border-slate-800 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        GitHub Deployment Engine
+                    </h3>
+                    <button onclick="toggleSettingsModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                
+                <div class="p-6 space-y-4">
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        To store APKs permanently in a shared cloud rather than your browser's private local sandbox, configure your GitHub Repository details below. Files will automatically compile into **GitHub Releases**.
+                    </p>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">GitHub Username / Owner</label>
+                        <input id="github-owner" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors" placeholder="e.g. githubusername" />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">GitHub Repository Name</label>
+                        <input id="github-repo" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors" placeholder="e.g. apk-hosting-repo" />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between">
+                            <span>GitHub Fine-Grained Personal Access Token (PAT)</span>
+                            <span class="text-[10px] text-amber-500">Requires contents/releases write scope</span>
+                        </label>
+                        <input id="github-token" type="password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors" placeholder="ghp_********************************" />
+                    </div>
+
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800 space-y-2 text-[11px] text-slate-400 leading-relaxed">
+                        <span class="font-semibold text-slate-300 block">How to setup GitHub Release Cloud:</span>
+                        <ol class="list-decimal pl-4 space-y-1">
+                            <li>Go to GitHub -> Developer Settings -> Personal Access Tokens.</li>
+                            <li>Generate a new token with permission scopes: <code class="text-brand-500 bg-brand-500/5 px-1 py-0.5 rounded">repo</code> or <code class="text-brand-500 bg-brand-500/5 px-1 py-0.5 rounded">write:packages</code>.</li>
+                            <li>Input details above and click Save.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="px-6 py-4 bg-slate-950 border-t border-slate-800 flex justify-end gap-3">
+                    <button onclick="clearGitHubConfig()" class="px-4 py-2 text-xs font-semibold text-rose-400 hover:text-rose-300 transition-colors cursor-pointer">Clear/Reset Config</button>
+                    <button onclick="saveGitHubConfig()" class="bg-brand-500 hover:bg-brand-600 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs transition-colors cursor-pointer">Save Configurations</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Block containing logical database, API engines, state management and triggers -->
+    <script>
+        // APK Limit: 200MB (defined in bytes)
+        const MAX_FILE_SIZE_BYTES = 200 * 1024 * 1024; 
+
+        // Local Storage / Config Variables
+        let db = null;
+        let selectedFile = null;
+        let apkLibrary = [];
+
+        // GitHub Config
+        let githubConfig = {
+            owner: '',
+            repo: '',
+            token: ''
+        };
+
+        // Initialize Application
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadGitHubConfig();
+            await initIndexedDB();
+            await refreshLibrary();
+            setupEventListeners();
+        });
+
+        // Setup Drag and Drop Listeners
+        function setupEventListeners() {
+            const dropZone = document.getElementById('drop-zone');
+            const fileInput = document.getElementById('file-input');
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    processSelectedFile(e.target.files[0]);
+                }
+            });
+
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            // Toggle visual styling
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.add('border-brand-500', 'bg-slate-900/60'), false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => dropZone.classList.remove('border-brand-500', 'bg-slate-900/60'), false);
+            });
+
+            // Handle dropped files
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length > 0) {
+                    processSelectedFile(files[0]);
+                }
+            });
+        }
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // Handle selected file validation and display
+        function processSelectedFile(file) {
+            // Check file extension (.apk)
+            const extension = file.name.split('.').pop().toLowerCase();
+            if (extension !== 'apk') {
+                showToast('Invalid File Type', 'Please upload a file ending with the .apk extension.', 'error');
+                return;
+            }
+
+            // Size Validation
+            if (file.size > MAX_FILE_SIZE_BYTES) {
+                showToast('Payload Limit Exceeded', `The APK size of ${(file.size / (1024 * 1024)).toFixed(2)}MB exceeds the permitted limit of 200MB.`, 'error');
+                return;
+            }
+
+            selectedFile = file;
+
+            // Update UI elements
+            document.getElementById('selected-file-name').innerText = file.name;
+            document.getElementById('selected-file-size').innerText = formatBytes(file.size);
+            
+            // Auto fill inputs with formatted values
+            const guessedName = file.name.replace('.apk', '').replace(/[-_]/g, ' ');
+            document.getElementById('apk-app-name').value = guessedName.charAt(0).toUpperCase() + guessedName.slice(1);
+            document.getElementById('apk-version').value = 'v1.0.0';
+
+            // Show details card
+            document.getElementById('upload-details').classList.remove('hidden');
+            document.getElementById('drop-zone').classList.add('hidden');
+        }
+
+        function resetUploadState() {
+            selectedFile = null;
+            document.getElementById('file-input').value = '';
+            document.getElementById('upload-details').classList.add('hidden');
+            document.getElementById('drop-zone').classList.remove('hidden');
+            
+            // Progress reset
+            document.getElementById('upload-progress-wrapper').classList.add('hidden');
+            document.getElementById('upload-progress-bar').style.width = '0%';
+            document.getElementById('upload-progress-percent').innerText = '0%';
+            document.getElementById('btn-submit-upload').disabled = false;
+        }
+
+        // Initialize Client-Side Offline Database Engine (IndexedDB)
+        function initIndexedDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('APKPortalDB', 1);
+
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains('apks')) {
+                        database.createObjectStore('apks', { keyPath: 'id' });
+                    }
+                };
+
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve(db);
+                };
+
+                request.onerror = (e) => {
+                    showToast('Local Database Error', 'Failed to initialize system browser storage.', 'error');
+                    reject(e.target.error);
+                };
+            });
+        }
+
+        // GitHub Config Handlers
+        function loadGitHubConfig() {
+            const saved = localStorage.getItem('apk_portal_gh_config');
+            if (saved) {
+                githubConfig = JSON.parse(saved);
+                document.getElementById('github-owner').value = githubConfig.owner || '';
+                document.getElementById('github-repo').value = githubConfig.repo || '';
+                document.getElementById('github-token').value = githubConfig.token || '';
+            }
+            updateConnectionStatus();
+        }
+
+        function saveGitHubConfig() {
+            githubConfig.owner = document.getElementById('github-owner').value.trim();
+            githubConfig.repo = document.getElementById('github-repo').value.trim();
+            githubConfig.token = document.getElementById('github-token').value.trim();
+
+            if (!githubConfig.owner || !githubConfig.repo || !githubConfig.token) {
+                showToast('Config Validation Error', 'Please complete all GitHub input fields to establish a bridge.', 'error');
+                return;
+            }
+
+            localStorage.setItem('apk_portal_gh_config', JSON.stringify(githubConfig));
+            toggleSettingsModal();
+            updateConnectionStatus();
+            refreshLibrary();
+            showToast('Cloud Connected Successfully', 'GitHub API release mechanism has been engaged!', 'success');
+        }
+
+        function clearGitHubConfig() {
+            localStorage.removeItem('apk_portal_gh_config');
+            githubConfig = { owner: '', repo: '', token: '' };
+            document.getElementById('github-owner').value = '';
+            document.getElementById('github-repo').value = '';
+            document.getElementById('github-token').value = '';
+            
+            toggleSettingsModal();
+            updateConnectionStatus();
+            refreshLibrary();
+            showToast('Configurations Reset', 'System returned to local-only browser storage mode.', 'success');
+        }
+
+        function updateConnectionStatus() {
+            const ind = document.getElementById('connection-indicator');
+            const status = document.getElementById('connection-status');
+            const badge = document.getElementById('github-badge-status');
+
+            if (githubConfig.owner && githubConfig.repo && githubConfig.token) {
+                ind.className = "w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse";
+                status.innerText = "GitHub Cloud Live";
+                badge.className = "bg-brand-500/10 border border-brand-500/20 text-brand-500 p-3.5 rounded-xl text-xs flex items-start gap-2.5";
+                badge.innerHTML = `
+                    <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <div>
+                        <span class="font-semibold block mb-0.5">Secure Tunnel Active</span>
+                        System connected to ${githubConfig.owner}/${githubConfig.repo}. APK distributions are stored under remote repository releases securely.
+                    </div>
+                `;
+            } else {
+                ind.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse";
+                status.innerText = "Local Offline Mode";
+                badge.className = "bg-amber-500/10 border border-amber-500/20 text-amber-500 p-3.5 rounded-xl text-xs flex items-start gap-2.5";
+                badge.innerHTML = `
+                    <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <div>
+                        <span class="font-semibold block mb-0.5">Integration Pending</span>
+                        Configure your repo details using the gear icon on the top right for a real global cloud storage experience.
+                    </div>
+                `;
+            }
+        }
+
+        // Core Trigger for handling APK uploads (decides between Local vs. GitHub Release Cloud)
+        async function triggerAPKUpload() {
+            const appNameInput = document.getElementById('apk-app-name').value.trim();
+            const versionInput = document.getElementById('apk-version').value.trim();
+
+            if (!appNameInput || !versionInput) {
+                showToast('Validation Failed', 'App Name and Version inputs cannot remain empty.', 'error');
+                return;
+            }
+
+            if (!selectedFile) {
+                showToast('No Selected File', 'Choose a package APK file before publishing.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-upload');
+            const progressWrapper = document.getElementById('upload-progress-wrapper');
+            const progressBar = document.getElementById('upload-progress-bar');
+            const progressPercent = document.getElementById('upload-progress-percent');
+            const progressStatus = document.getElementById('progress-status-text');
+
+            btn.disabled = true;
+            progressWrapper.classList.remove('hidden');
+
+            const isCloudMode = githubConfig.owner && githubConfig.repo && githubConfig.token;
+
+            if (isCloudMode) {
+                // Publish using GitHub Release Mechanism
+                try {
+                    progressStatus.innerText = "Establishing GitHub handshake...";
+                    progressBar.style.width = '20%';
+                    progressPercent.innerText = '20%';
+
+                    // 1. Create a GitHub Release
+                    const releaseUrl = `https://api.github.com/repos/${githubConfig.owner}/${githubConfig.repo}/releases`;
+                    const tag = `${appNameInput.replace(/\s+/g, '-').toLowerCase()}-${versionInput}`;
+                    
+                    progressStatus.innerText = "Creating deployment release tag...";
+                    progressBar.style.width = '40%';
+                    progressPercent.innerText = '40%';
+
+                    const releaseRes = await fetch(releaseUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${githubConfig.token}`,
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/vnd.github.v3+json'
+                        },
+                        body: JSON.stringify({
+                            tag_name: tag,
+                            name: `${appNameInput} ${versionInput}`,
+                            body: `Automated static APK deployment of ${appNameInput} Version ${versionInput}. Released via DroidPortal client.`,
+                            draft: false,
+                            prerelease: false
+                        })
+                    });
+
+                    if (!releaseRes.ok) {
+                        const errDetails = await releaseRes.json();
+                        throw new Error(errDetails.message || "Failed to establish a valid GitHub Release Tag.");
+                    }
+
+                    const releaseData = await releaseRes.json();
+                    const uploadAssetUrl = releaseData.upload_url.replace('{?name,label}', `?name=${encodeURIComponent(selectedFile.name)}`);
+
+                    progressStatus.innerText = "Publishing binary assets to Cloud... (Be Patient)";
+                    progressBar.style.width = '60%';
+                    progressPercent.innerText = '60%';
+
+                    // 2. Upload Binary Asset
+                    const fileData = await selectedFile.arrayBuffer();
+                    const uploadRes = await fetch(uploadAssetUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${githubConfig.token}`,
+                            'Content-Type': 'application/vnd.android.package-archive',
+                            'Content-Length': selectedFile.size
+                        },
+                        body: fileData
+                    });
+
+                    if (!uploadRes.ok) {
+                        const errDetails = await uploadRes.json();
+                        throw new Error(errDetails.message || "Could not successfully upload the binary asset payload.");
+                    }
+
+                    progressBar.style.width = '100%';
+                    progressPercent.innerText = '100%';
+                    progressStatus.innerText = "Deployment Success!";
+
+                    showToast('APK Deployed to GitHub', `${appNameInput} was securely hosted!`, 'success');
+                    resetUploadState();
+                    await refreshLibrary();
+
+                } catch (error) {
+                    console.error("Cloud Error: ", error);
+                    showToast('Cloud Deployment Failed', error.message || 'Verification or transmission failed.', 'error');
+                    btn.disabled = false;
+                    progressWrapper.classList.add('hidden');
+                }
+
+            } else {
+                // Storage: Save directly inside browser IndexedDB
+                try {
+                    progressStatus.innerText = "Preparing offline browser cache allocation...";
+                    progressBar.style.width = '30%';
+                    progressPercent.innerText = '30%';
+
+                    const id = 'local_' + Date.now();
+                    const reader = new FileReader();
+
+                    reader.onprogress = (e) => {
+                        if (e.lengthComputable) {
+                            const pct = Math.round((e.loaded / e.total) * 40) + 30; // Scales progress bar gracefully
+                            progressBar.style.width = `${pct}%`;
+                            progressPercent.innerText = `${pct}%`;
+                            progressStatus.innerText = "Writing blocks locally...";
+                        }
+                    };
+
+                    reader.onload = async (e) => {
+                        const apkBlob = new Blob([e.target.result], { type: 'application/vnd.android.package-archive' });
+                        
+                        const transaction = db.transaction(['apks'], 'readwrite');
+                        const store = transaction.objectStore('apks');
+                        
+                        const record = {
+                            id: id,
+                            name: appNameInput,
+                            fileName: selectedFile.name,
+                            version: versionInput,
+                            size: selectedFile.size,
+                            blob: apkBlob,
+                            uploadedAt: new Date().toISOString()
+                        };
+
+                        const request = store.put(record);
+
+                        request.onsuccess = async () => {
+                            progressBar.style.width = '100%';
+                            progressPercent.innerText = '100%';
+                            progressStatus.innerText = "Saved successfully!";
+                            
+                            showToast('Cached Offline Successfully', `${appNameInput} resides inside your Local Sandbox memory.`, 'success');
+                            resetUploadState();
+                            await refreshLibrary();
+                        };
+
+                        request.onerror = (err) => {
+                            showToast('IndexedDB Failure', 'Browser disk limits or permission constraints prevented writing payload.', 'error');
+                            btn.disabled = false;
+                            progressWrapper.classList.add('hidden');
+                        };
+                    };
+
+                    reader.readAsArrayBuffer(selectedFile);
+
+                } catch (error) {
+                    console.error("Local Error: ", error);
+                    showToast('Local Compilation Failed', 'Error parsing source file locally.', 'error');
+                    btn.disabled = false;
+                    progressWrapper.classList.add('hidden');
+                }
+            }
+        }
+
+        // Synchronize and Fetch the APK List (Remote Cloud vs IndexedDB Local)
+        async function refreshLibrary() {
+            const listContainer = document.getElementById('apk-list');
+            listContainer.innerHTML = `
+                <div class="animate-pulse space-y-4">
+                    <div class="bg-slate-900/40 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-slate-850 rounded-xl"></div>
+                            <div class="space-y-2">
+                                <div class="h-4 bg-slate-850 rounded w-32"></div>
+                                <div class="h-3 bg-slate-850 rounded w-20"></div>
+                            </div>
+                        </div>
+                        <div class="h-8 bg-slate-850 rounded w-24"></div>
+                    </div>
+                </div>
+            `;
+
+            const isCloudMode = githubConfig.owner && githubConfig.repo && githubConfig.token;
+
+            if (isCloudMode) {
+                try {
+                    const res = await fetch(`https://api.github.com/repos/${githubConfig.owner}/${githubConfig.repo}/releases`, {
+                        headers: {
+                            'Authorization': `Bearer ${githubConfig.token}`,
+                            'Accept': 'application/vnd.github.v3+json'
+                        }
+                    });
+
+                    if (!res.ok) throw new Error("Could not index the GitHub repository releases payload.");
+
+                    const releases = await res.json();
+                    apkLibrary = [];
+
+                    releases.forEach(rel => {
+                        // Filter releases having actual APK assets
+                        const apkAsset = rel.assets.find(a => a.name.endsWith('.apk'));
+                        if (apkAsset) {
+                            apkLibrary.push({
+                                id: rel.id,
+                                name: rel.name.split(' v')[0] || rel.name,
+                                fileName: apkAsset.name,
+                                version: rel.tag_name.split('-').pop() || 'v1.0.0',
+                                size: apkAsset.size,
+                                url: apkAsset.browser_download_url,
+                                uploadedAt: rel.published_at,
+                                githubReleaseId: rel.id,
+                                isGitHub: true
+                            });
+                        }
+                    });
+
+                    renderAPKs();
+
+                } catch (error) {
+                    console.error("API Fetch Error: ", error);
+                    showToast('Cloud Desync', 'Failed to retrieve release assets. Verify token & repo parameters.', 'error');
+                    listContainer.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">Could not retrieve files. Cloud Desync.</div>`;
+                }
+            } else {
+                // Fetch Local Database (IndexedDB)
+                if (!db) await initIndexedDB();
+                
+                const transaction = db.transaction(['apks'], 'readonly');
+                const store = transaction.objectStore('apks');
+                const request = store.getAll();
+
+                request.onsuccess = (e) => {
+                    apkLibrary = e.target.result.map(item => ({
+                        id: item.id,
+                        name: item.name,
+                        fileName: item.fileName,
+                        version: item.version,
+                        size: item.size,
+                        blob: item.blob,
+                        uploadedAt: item.uploadedAt,
+                        isGitHub: false
+                    }));
+                    renderAPKs();
+                };
+
+                request.onerror = () => {
+                    listContainer.innerHTML = `<div class="text-center py-8 text-xs text-rose-500">Failed to access standard browser databases.</div>`;
+                };
+            }
+        }
+
+        // Display current catalog matching search query parameters
+        function renderAPKs() {
+            const listContainer = document.getElementById('apk-list');
+            const searchVal = document.getElementById('search-bar').value.toLowerCase().trim();
+            
+            const filtered = apkLibrary.filter(item => 
+                item.name.toLowerCase().includes(searchVal) || 
+                item.fileName.toLowerCase().includes(searchVal) || 
+                item.version.toLowerCase().includes(searchVal)
+            );
+
+            // Update stats
+            document.getElementById('stat-total-apks').innerText = apkLibrary.length;
+            
+            // Render local storage sizing estimation
+            if (!githubConfig.owner) {
+                const totalBytesUsed = apkLibrary.reduce((acc, c) => acc + c.size, 0);
+                const percent = Math.min(100, Math.round((totalBytesUsed / (500 * 1024 * 1024)) * 100)); // Arbitrary 500MB browser quota warning
+                document.getElementById('storage-percentage').innerText = `${percent}% Used (${formatBytes(totalBytesUsed)})`;
+                document.getElementById('storage-bar').style.width = `${percent}%`;
+            } else {
+                document.getElementById('storage-percentage').innerText = `Unlimited (GitHub Releases Active)`;
+                document.getElementById('storage-bar').style.width = `100%`;
+            }
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-12 bg-slate-900/20 border border-dashed border-slate-800 rounded-2xl flex flex-col items-center justify-center p-6">
+                        <div class="text-slate-600 mb-3 bg-slate-950 p-3 rounded-full border border-slate-850">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293H13m-3-3H7"/></svg>
+                        </div>
+                        <h4 class="text-xs font-semibold text-slate-300">No APK Packages Discovered</h4>
+                        <p class="text-[11px] text-slate-500 mt-1 max-w-xs leading-relaxed">Ensure proper search inputs, upload a local file or configure your cloud settings.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            filtered.forEach(item => {
+                const itemEl = document.createElement('div');
+                itemEl.className = "bg-slate-900/50 p-4 rounded-xl border border-slate-750/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-700 hover:bg-slate-900/80 transition-all duration-200 animate-fadeIn";
+                
+                // Beautiful dynamic background colors for standard android icons based on string hashing
+                const hue = Math.abs(item.name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)) % 360;
+                
+                itemEl.innerHTML = `
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="p-3 rounded-xl flex-shrink-0 text-slate-900 flex items-center justify-center font-bold" style="background: hsl(${hue}, 70%, 60%)">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M17.523 15.3414C17.523 15.8647 17.0987 16.2891 16.5754 16.2891C16.0521 16.2891 15.6277 15.8647 15.6277 15.3414C15.6277 14.8181 16.0521 14.3938 16.5754 14.3938C17.0987 14.3938 17.523 14.8181 17.523 15.3414ZM8.37233 16.2891C8.89562 16.2891 9.32001 15.8647 9.32001 15.3414C9.32001 14.8181 8.89562 14.3938 8.37233 14.3938C7.84904 14.3938 7.42465 14.8181 7.42465 15.3414C7.42465 15.8647 7.84904 16.2891 8.37233 16.2891ZM17.9252 11.233H6.07483C5.10505 11.233 4.31299 12.0251 4.31299 12.9949V19.7825C4.31299 20.7523 5.10505 21.5444 6.07483 21.5444H17.9252C18.895 21.5444 19.687 20.7523 19.687 19.7825V12.9949C19.687 12.0251 18.895 11.233 17.9252 11.233ZM15.9324 4.02055L17.7634 2.18957C18.0617 1.89124 18.5458 1.89124 18.8441 2.18957C19.1424 2.48789 19.1424 2.97204 18.8441 3.27036L16.9248 5.18961C18.5444 6.44686 19.6384 8.37053 19.687 10.5699H4.31299C4.36162 8.37053 5.45558 6.44686 7.07521 5.18961L5.1559 3.27036C4.85758 2.97204 4.85758 2.48789 5.1559 2.18957C5.45422 1.89124 5.93838 1.89124 6.2367 2.18957L8.06764 4.02055C10.2227 2.87114 13.7773 2.87114 15.9324 4.02055Z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-bold text-white truncate max-w-xs sm:max-w-md">${item.name}</h4>
+                            <div class="flex items-center gap-2 mt-1 flex-wrap text-xs text-slate-400">
+                                <span class="bg-slate-800 text-slate-300 font-medium px-2 py-0.5 rounded-md border border-slate-700/50">${item.version}</span>
+                                <span>•</span>
+                                <span>${formatBytes(item.size)}</span>
+                                <span>•</span>
+                                <span class="truncate max-w-[120px]" title="${item.fileName}">${item.fileName}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-2 mt-2 sm:mt-0 justify-end">
+                        <button onclick="triggerAPKDownload('${item.id}')" class="bg-slate-800 hover:bg-brand-500 hover:text-slate-950 text-slate-200 border border-slate-700 hover:border-brand-500/10 p-2 sm:px-4 sm:py-2 rounded-xl transition-all duration-200 flex items-center gap-1.5 text-xs font-bold cursor-pointer" title="Download Application">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span class="hidden sm:inline">Get APK</span>
+                        </button>
+                        <button onclick="triggerDelete('${item.id}')" class="p-2 text-slate-500 hover:text-rose-400 bg-slate-900/50 hover:bg-rose-500/5 border border-slate-800 hover:border-rose-500/20 rounded-xl transition-colors cursor-pointer" title="Delete Archive">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(itemEl);
+            });
+        }
+
+        // Downloads selected APK directly into target browser runtime
+        async function triggerAPKDownload(id) {
+            const item = apkLibrary.find(x => String(x.id) === String(id));
+            if (!item) {
+                showToast('APK Missing', 'This application record could not be indexed.', 'error');
+                return;
+            }
+
+            showToast('Initializing Retrieval', `Fetching download payload for ${item.name}...`, 'success');
+
+            if (item.isGitHub) {
+                // In GitHub mode, simply route the user to GitHub Release Direct Browser Download link
+                window.location.href = item.url;
+            } else {
+                // In local mode, fetch blob from local IndexedDB instance and prompt local file save.
+                try {
+                    const transaction = db.transaction(['apks'], 'readonly');
+                    const store = transaction.objectStore('apks');
+                    const request = store.get(item.id);
+
+                    request.onsuccess = (e) => {
+                        const record = e.target.result;
+                        if (!record || !record.blob) {
+                            showToast('Database Error', 'The target physical file segment could not be found.', 'error');
+                            return;
+                        }
+
+                        const url = URL.createObjectURL(record.blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = record.fileName || `${record.name}-${record.version}.apk`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        showToast('Download Completed', `${item.name} transferred successfully!`, 'success');
+                    };
+
+                    request.onerror = () => {
+                        showToast('Database Retrieval Error', 'Failed reading blocks from IndexedDB.', 'error');
+                    };
+
+                } catch (error) {
+                    console.error("Local Download Error: ", error);
+                    showToast('Extraction Failure', 'A filesystem parsing crash occurred during build packaging.', 'error');
+                }
+            }
+        }
+
+        // Handles deletion triggers safely
+        async function triggerDelete(id) {
+            const item = apkLibrary.find(x => String(x.id) === String(id));
+            if (!item) return;
+
+            const isCloudMode = githubConfig.owner && githubConfig.repo && githubConfig.token;
+
+            if (isCloudMode) {
+                try {
+                    // Send API requests to delete the release record on GitHub.
+                    const confirmDel = confirm(`Are you sure you want to permanently delete "${item.name}" from GitHub Cloud Releases?`);
+                    if (!confirmDel) return;
+
+                    const deleteUrl = `https://api.github.com/repos/${githubConfig.owner}/${githubConfig.repo}/releases/${item.githubReleaseId}`;
+                    const res = await fetch(deleteUrl, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${githubConfig.token}`,
+                            'Accept': 'application/vnd.github.v3+json'
+                        }
+                    });
+
+                    if (!res.ok) throw new Error("Could not execute deletion request with remote GitHub API.");
+
+                    showToast('Cloud Release Deleted', 'Target release was removed from GitHub cloud repository.', 'success');
+                    await refreshLibrary();
+
+                } catch (error) {
+                    console.error(error);
+                    showToast('Cloud Erasure Failed', error.message, 'error');
+                }
+            } else {
+                // Erasure from browser IndexedDB sandbox
+                const confirmDel = confirm(`Are you sure you want to erase "${item.name}" from your local browser offline storage?`);
+                if (!confirmDel) return;
+
+                const transaction = db.transaction(['apks'], 'readwrite');
+                const store = transaction.objectStore('apks');
+                const request = store.delete(item.id);
+
+                request.onsuccess = async () => {
+                    showToast('Offline Cache Purged', 'Local browser storage space recovered.', 'success');
+                    await refreshLibrary();
+                };
+
+                request.onerror = () => {
+                    showToast('Database Erasure Failed', 'Unable to delete resource block.', 'error');
+                };
+            }
+        }
+
+        // Settings Dialog Display Actions
+        function toggleSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Custom Notification Engine
+        function showToast(title, body, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let colorClasses = "bg-slate-900 border-brand-500/20 text-slate-100";
+            let iconSvg = `<svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+            
+            if (type === 'error') {
+                colorClasses = "bg-slate-900 border-rose-500/20 text-slate-100";
+                iconSvg = `<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
+            }
+
+            toast.className = `p-4 rounded-2xl border ${colorClasses} shadow-2xl flex gap-3 items-start pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-350 select-none`;
+            toast.innerHTML = `
+                <div class="flex-shrink-0 mt-0.5">${iconSvg}</div>
+                <div class="flex-grow min-w-0">
+                    <h5 class="text-xs font-bold text-white">${title}</h5>
+                    <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${body}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            
+            // Trigger animation frame
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Automatically remove toast after 5 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 350);
+            }, 5000);
+        }
+
+        // Utilitarian byte conversions for human reading
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
